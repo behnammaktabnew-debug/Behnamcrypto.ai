@@ -1,0 +1,49 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: HTTPS URL of the deployed backend
+        required: true
+        default: https://YOUR-RENDER-SERVICE.onrender.com
+  push:
+    paths:
+      - 'dastyar_hoshmand_behnam/mobile/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+
+      - name: Generate Android platform files
+        working-directory: dastyar_hoshmand_behnam/mobile
+        run: flutter create --platforms=android --project-name dastyar_hoshmand_behnam --org com.behnam --overwrite .
+
+      - name: Get dependencies
+        working-directory: dastyar_hoshmand_behnam/mobile
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: dastyar_hoshmand_behnam/mobile
+        env:
+          API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://YOUR-RENDER-SERVICE.onrender.com' }}
+        run: flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dastyar-hoshmand-behnam-apk
+          path: dastyar_hoshmand_behnam/mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
