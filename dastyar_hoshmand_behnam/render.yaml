@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: behnam-crypto-ai-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        value: ""
